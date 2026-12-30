@@ -1,0 +1,56 @@
+name: Build APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Cache debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
+      - name: Unzip project
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Repo root-e kono .zip file paoa jayni."
+            exit 1
+          fi
+          rm -rf project
+          unzip -qo "$ZIP_FILE" -d project
+          ROOT_FILE=$(find project -maxdepth 3 \( -name "settings.gradle.kts" -o -name "settings.gradle" \) | head -n 1)
+          if [ -z "$ROOT_FILE" ]; then
+            echo "Zip-er bhetore settings.gradle(.kts) paoa jayni."
+            exit 1
+          fi
+          ROOT_DIR=$(dirname "$ROOT_FILE")
+          echo "PROJECT_ROOT=$ROOT_DIR" >> "$GITHUB_ENV"
+          echo "Detected project root: $ROOT_DIR"
+          ls -la "$ROOT_DIR"
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_ROOT"
+          gradle :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: project/**/app/build/outputs/apk/debug/*.apk
