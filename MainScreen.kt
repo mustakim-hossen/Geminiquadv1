@@ -138,7 +138,14 @@ fun MainScreen(
         pool.applyUa(box.copy(ua = mode))
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding().padding(4.dp)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .safeDrawingPadding()
+            .imePadding()
+            .padding(4.dp)
+    ) {
         AndroidView(
             factory = { BoxHost(it, pool) },
             modifier = Modifier.fillMaxSize(),
@@ -156,8 +163,11 @@ fun MainScreen(
             }
         )
         Box(
-            Modifier.align(Alignment.CenterStart).size(14.dp, 48.dp)
-                .background(Color(0xCC2A2C32)).clickable { collapsed = !collapsed },
+            Modifier
+                .align(Alignment.CenterStart)
+                .size(14.dp, 48.dp)
+                .background(Color(0xCC2A2C32))
+                .clickable { collapsed = !collapsed },
             contentAlignment = Alignment.Center
         ) { Text(if (collapsed) "›" else "‹", color = Color.White) }
 
